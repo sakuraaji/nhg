@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NHG MIC@Home Enterprise UI</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --panel: #ffffff;
+      --panel-2: #f8fbff;
+      --line: #e3eaf3;
+      --line-2: #edf2f8;
+      --text: #162033;
+      --muted: #6a778f;
+      --primary: #0a4fb3;
+      --primary-2: #1f6fe5;
+      --soft: #edf5ff;
+      --soft-2: #f7faff;
+      --success: #198754;
+      --warning: #d98c00;
+      --danger: #d64545;
+      --info: #5d6fe3;
+      --shadow: 0 14px 32px rgba(19, 38, 73, 0.06);
+      --shadow-soft: 0 6px 18px rgba(19, 38, 73, 0.04);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --topbar-h: 78px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button, input, select, textarea { font: inherit; }
+    a { color: inherit; }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at top left, rgba(10,79,179,0.06), transparent 28%),
+        radial-gradient(circle at right 20%, rgba(31,111,229,0.05), transparent 22%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(14px);
+      border-right: 1px solid rgba(227,234,243,0.9);
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 2px 8px 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+
+    .logo-wrap img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: white;
+      border: 1px solid var(--line);
+      padding: 5px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .logo-wrap h1 {
+      font-size: 16px;
+      margin: 0;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-wrap p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav-group { margin-bottom: 16px; }
+
+    .nav-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin: 14px 8px 10px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 12px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+      font-weight: 600;
+    }
+
+    .nav-btn:hover {
+      background: #f6f9fd;
+      transform: translateX(2px);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(180deg, #f2f7ff, #ebf3ff);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px #dce8fa;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #eef2f7;
+      color: var(--muted);
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .content {
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .topbar {
+      min-height: var(--topbar-h);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding: 4px 2px;
+    }
+
+    .title h2 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      font-weight: 750;
+    }
+
+    .title p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .input, .btn, .btn-soft, .select {
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.9);
+      padding: 0 14px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .input:focus, .select:focus, .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: #bfd4f6;
+      box-shadow: 0 0 0 4px rgba(31,111,229,0.08);
+    }
+
+    .input { min-width: 240px; }
+    .select { min-width: 150px; }
+
+    .btn {
+      background: linear-gradient(180deg, var(--primary-2), var(--primary));
+      color: white;
+      border-color: transparent;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(10,79,179,0.16);
+    }
+
+    .btn:hover { filter: brightness(1.02); }
+
+    .btn-soft {
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-soft:hover { background: #f9fbfe; }
+
+    .grid-4, .grid-3, .grid-2, .grid-main {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-main { grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr); }
+
+    .card {
+      background: rgba(255,255,255,0.9);
+      border: 1px solid rgba(227,234,243,0.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .card.slim {
+      padding: 16px;
+      background: linear-gradient(180deg, #ffffff, #fcfdff);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-head h3, .card-head h4 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtle { color: var(--muted); font-size: 12px; }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+    }
+
+    .metric-value {
+      font-size: 30px;
+      font-weight: 780;
+      margin-bottom: 8px;
+      letter-spacing: -0.03em;
+    }
+
+    .metric-foot {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .up { color: var(--success); }
+    .warn { color: var(--warning); }
+    .down { color: var(--danger); }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line-2);
+      text-align: left;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+      background: #fbfcfe;
+      position: sticky;
+      top: 0;
+    }
+
+    tbody tr:hover td { background: #fbfdff; }
+
+    .person {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--primary);
+      background: linear-gradient(180deg, #f2f7ff, #eaf2ff);
+      border: 1px solid #d9e7ff;
+      flex: 0 0 auto;
+    }
+
+    .name-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .name-link:hover { text-decoration: underline; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
+    .tag.normal { background: #ebfaf1; color: var(--success); }
+    .tag.alert { background: #fff4df; color: var(--warning); }
+    .tag.critical { background: #fff0f0; color: var(--danger); }
+    .tag.info { background: #eef3ff; color: var(--info); }
+
+    .list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .list-item {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff, #fbfcff);
+    }
+
+    .list-item-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      align-items: start;
+    }
+
+    .list-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .schedule-item {
+      display: grid;
+      grid-template-columns: 70px 1fr;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff, #fbfcff);
+      border: 1px solid var(--line);
+    }
+
+    .time-box {
+      border-radius: 14px;
+      background: linear-gradient(180deg, #f3f8ff, #eaf2ff);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 8px;
+      border: 1px solid #dce8fa;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 12px 14px;
+      min-height: 44px;
+    }
+
+    .field textarea { min-height: 110px; resize: vertical; }
+    .field.full { grid-column: 1 / -1; }
+
+    .kv {
+      display: grid;
+      gap: 2px;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line-2);
+      font-size: 14px;
+    }
+
+    .progress-row {
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .bar {
+      height: 8px;
+      background: #ebf0f7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+    }
+
+    .bar.ok span { background: linear-gradient(90deg, #198754, #33b26f); }
+    .bar.medium span { background: linear-gradient(90deg, #d98c00, #f2b93b); }
+    .bar.warning span { background: linear-gradient(90deg, #d64545, #ee6a6a); }
+
+    .chart-wrap {
+      height: 292px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px 14px 8px;
+      background: linear-gradient(180deg, #ffffff, #fbfdff);
+    }
+
+    .chart-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      gap: 12px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-dot span {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .graph {
+      width: 100%;
+      height: 230px;
+      display: block;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: auto;
+      background: #fff;
+    }
+
+    .back-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+
+    .page-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 1200px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-main, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .grid-2, .grid-4, .form-grid { grid-template-columns: 1fr; }
+      .topbar { flex-direction: column; align-items: stretch; }
+      .actions { justify-content: stretch; }
+      .input { min-width: 100%; }
+      .page-toolbar { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo-wrap">
+        <img src="https://upload.wikimedia.org/wikipedia/en/e/ea/NHG_Health_Logo_since_July_1%2C_2025.png" alt="NHG Health logo" />
+        <div>
+          <h1>MIC@Home Admin</h1>
+          <p>KTPH · Clinical Operations</p>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Platform</div>
+        <button class="nav-btn active" data-page="dashboard">Dashboard <span class="pill">Live</span></button>
+        <button class="nav-btn" data-page="patients">Patients <span class="pill">126</span></button>
+        <button class="nav-btn" data-page="onboarding">Onboarding</button>
+        <button class="nav-btn" data-page="teleconsult">Teleconsults</button>
+        <button class="nav-btn" data-page="medication">Medication</button>
+        <button class="nav-btn" data-page="reports">Reports</button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Operations</div>
+        <button class="nav-btn" data-page="devices">Devices <span class="pill">87%</span></button>
+        <button class="nav-btn" data-page="messages">Messages <span class="pill">14</span></button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="page active" id="dashboard">
+        <div class="topbar">
+          <div class="title">
+            <h2>Clinical Dashboard</h2>
+            <p>Overview of active patients, alerts, teleconsultation activity, and vital sign trends.</p>
+          </div>
+          <div class="actions">
+            <input class="input" placeholder="Search patient, institution, care team" />
+            <button class="btn-soft">Export PDF</button>
+            <button class="btn">New Enrollment</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="card slim">
+            <div class="metric-label">Active Patients</div>
+            <div class="metric-value">126</div>
+            <div class="metric-foot up">+8 enrolled this week</div>
+          </div>
+          <div class="card slim">
+            <div class="metric-label">Unread Alerts</div>
+            <div class="metric-value">8</div>
+            <div class="metric-foot warn">3 require immediate review</div>
+          </div>
+          <div class="card slim">
+            <div class="metric-label">Vital Submission Rate</div>
+            <div class="metric-value">92%</div>
+            <div class="metric-foot up">Above expected target</div>
+          </div>
+          <div class="card slim">
+            <div class="metric-label">Teleconsults Today</div>
+            <div class="metric-value">6</div>
+            <div class="metric-foot">2 upcoming sessions</div>
+          </div>
+        </div>
+
+        <div class="grid-main" style="margin-top:18px;">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Vital Sign Trend Overview</h3>
+                <div class="subtle">Average submission trend across the week</div>
+              </div>
+              <select class="select">
+                <option>Last 7 days</option>
+                <option>Last 14 days</option>
+                <option>Last 30 days</option>
+              </select>
+            </div>
+            <div class="chart-wrap">
+              <div class="chart-title">
+                <div class="chart-legend">
+                  <div class="legend-dot"><span style="background:#0057b8"></span> Blood Pressure</div>
+                  <div class="legend-dot"><span style="background:#38a169"></span> SpO₂</div>
+                  <div class="legend-dot"><span style="background:#d98c00"></span> Temperature</div>
+                </div>
+                <div>Mon → Sun</div>
+              </div>
+              <svg class="graph" viewBox="0 0 760 230" preserveAspectRatio="none" aria-label="Trend graph">
+                <defs>
+                  <linearGradient id="fillBlue" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#dfeeff" />
+                    <stop offset="100%" stop-color="#ffffff" />
+                  </linearGradient>
+                </defs>
+                <g stroke="#e8edf5" stroke-width="1">
+                  <line x1="40" y1="25" x2="740" y2="25" />
+                  <line x1="40" y1="70" x2="740" y2="70" />
+                  <line x1="40" y1="115" x2="740" y2="115" />
+                  <line x1="40" y1="160" x2="740" y2="160" />
+                  <line x1="40" y1="205" x2="740" y2="205" />
+                </g>
+                <g fill="#8b96a8" font-size="11">
+                  <text x="8" y="29">100</text>
+                  <text x="12" y="74">75</text>
+                  <text x="12" y="119">50</text>
+                  <text x="12" y="164">25</text>
+                  <text x="15" y="209">0</text>
+                  <text x="50" y="222">Mon</text>
+                  <text x="160" y="222">Tue</text>
+                  <text x="270" y="222">Wed</text>
+                  <text x="380" y="222">Thu</text>
+                  <text x="490" y="222">Fri</text>
+                  <text x="600" y="222">Sat</text>
+                  <text x="705" y="222">Sun</text>
+                </g>
+                <path d="M40,205 L40,130 L150,118 L260,125 L370,100 L480,95 L590,80 L700,88 L700,205 Z" fill="url(#fillBlue)" opacity="0.78"></path>
+                <polyline fill="none" stroke="#0057b8" stroke-width="3.5" points="40,130 150,118 260,125 370,100 480,95 590,80 700,88" />
+                <polyline fill="none" stroke="#38a169" stroke-width="3" points="40,92 150,85 260,90 370,83 480,80 590,74 700,78" />
+                <polyline fill="none" stroke="#d98c00" stroke-width="3" points="40,150 150,142 260,144 370,135 480,130 590,126 700,129" />
+                <g fill="#0057b8">
+                  <circle cx="40" cy="130" r="4" /><circle cx="150" cy="118" r="4" /><circle cx="260" cy="125" r="4" /><circle cx="370" cy="100" r="4" /><circle cx="480" cy="95" r="4" /><circle cx="590" cy="80" r="4" /><circle cx="700" cy="88" r="4" />
+                </g>
+                <g fill="#38a169">
+                  <circle cx="40" cy="92" r="4" /><circle cx="150" cy="85" r="4" /><circle cx="260" cy="90" r="4" /><circle cx="370" cy="83" r="4" /><circle cx="480" cy="80" r="4" /><circle cx="590" cy="74" r="4" /><circle cx="700" cy="78" r="4" />
+                </g>
+                <g fill="#d98c00">
+                  <circle cx="40" cy="150" r="4" /><circle cx="150" cy="142" r="4" /><circle cx="260" cy="144" r="4" /><circle cx="370" cy="135" r="4" /><circle cx="480" cy="130" r="4" /><circle cx="590" cy="126" r="4" /><circle cx="700" cy="129" r="4" />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Today’s Priorities</h3>
+                <div class="subtle">Operational exceptions requiring review</div>
+              </div>
+              <span class="pill">8 open</span>
+            </div>
+            <div class="list">
+              <div class="list-item">
+                <div class="list-item-head">
+                  <strong>Abnormal BP review</strong>
+                  <span class="tag critical">Urgent</span>
+                </div>
+                <p>One patient requires clinical follow-up after repeated abnormal blood pressure readings.</p>
+              </div>
+              <div class="list-item">
+                <div class="list-item-head">
+                  <strong>Medication acknowledgement</strong>
+                  <span class="tag alert">Pending</span>
+                </div>
+                <p>Two medication changes detected from uploaded list and awaiting care team review.</p>
+              </div>
+              <div class="list-item">
+                <div class="list-item-head">
+                  <strong>Teleconsult schedule</strong>
+                  <span class="tag info">Upcoming</span>
+                </div>
+                <p>Two teleconsultations are scheduled this afternoon with reminder push enabled.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-main" style="margin-top:18px;">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Patient Monitoring Queue</h3>
+                <div class="subtle">Latest patient readings and statuses</div>
+              </div>
+              <button class="btn-soft" onclick="showPage('patients')">View All</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Patient</th>
+                    <th>Institution</th>
+                    <th>Latest Vitals</th>
+                    <th>Status</th>
+                    <th>Updated</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><div class="person"><div class="avatar">LY</div><div><strong>Lim Yuting</strong><div class="subtle">Bed 08 · English</div></div></div></td>
+                    <td>TTSH</td>
+                    <td>BP 128/82 · SpO₂ 98% · Temp 36.8°C</td>
+                    <td><span class="tag normal">Stable</span></td>
+                    <td>10:14 AM</td>
+                  </tr>
+                  <tr>
+                    <td><div class="person"><div class="avatar">MS</div><div><strong>Mohd Salim</strong><div class="subtle">Bed 12 · Malay</div></div></div></td>
+                    <td>KTPH</td>
+                    <td>BP 165/100 · HR 109 · Pain 7/10</td>
+                    <td><span class="tag critical">Review</span></td>
+                    <td>9:57 AM</td>
+                  </tr>
+                  <tr>
+                    <td><div class="person"><div class="avatar">CH</div><div><strong>Chua Hui Wen</strong><div class="subtle">Bed 03 · Chinese</div></div></div></td>
+                    <td>WH</td>
+                    <td>CBG 11.4 mmol · Post-meal</td>
+                    <td><span class="tag alert">Monitor</span></td>
+                    <td>9:21 AM</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Assigned Schedule</h3>
+                <div class="subtle">Upcoming actions for the care team</div>
+              </div>
+            </div>
+            <div class="list">
+              <div class="schedule-item">
+                <div class="time-box">11:30<br>AM</div>
+                <div><strong>Teleconsult · Lim Yuting</strong><div class="subtle">Dr Tan · reminder auto-sent</div></div>
+              </div>
+              <div class="schedule-item">
+                <div class="time-box">1:00<br>PM</div>
+                <div><strong>Vital reading window</strong><div class="subtle">BD reading schedule</div></div>
+              </div>
+              <div class="schedule-item">
+                <div class="time-box">4:15<br>PM</div>
+                <div><strong>Home visit · Chua Hui Wen</strong><div class="subtle">Nurse Mei · medication review</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="patients">
+        <div class="topbar">
+          <div class="title">
+            <h2>Patients</h2>
+            <p>Patient list with assigned team, reading cadence, and current status.</p>
+          </div>
+          <div class="actions">
+            <input class="input" placeholder="Search patient" />
+            <select class="select"><option>All Institutions</option></select>
+            <select class="select"><option>All Status</option></select>
+          </div>
+        </div>
+
+        <div class="grid-main">
+          <div class="card">
+            <div class="card-head">
+              <h3>Patient List</h3>
+              <span class="pill">Showing 3 of 126</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Patient</th>
+                    <th>Care Team</th>
+                    <th>Reading Frequency</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><div class="person"><div class="avatar">JR</div><div><strong><a href="#" onclick="openPatientDetail('Janice Reyes'); return false;" class="name-link">Janice Reyes</a></strong><div class="subtle">DOB 1948-02-14</div></div></div></td>
+                    <td>Dr Ng / Nurse Paul</td>
+                    <td>OM / PM / Night</td>
+                    <td><span class="tag info">Reminder Sent</span></td>
+                  </tr>
+                  <tr>
+                    <td><div class="person"><div class="avatar">MS</div><div><strong><a href="#" onclick="openPatientDetail('Mohd Salim'); return false;" class="name-link">Mohd Salim</a></strong><div class="subtle">DOB 1956-11-03</div></div></div></td>
+                    <td>Dr Lee / Nurse Farah</td>
+                    <td>BD</td>
+                    <td><span class="tag critical">Escalated</span></td>
+                  </tr>
+                  <tr>
+                    <td><div class="person"><div class="avatar">LY</div><div><strong><a href="#" onclick="openPatientDetail('Lim Yuting'); return false;" class="name-link">Lim Yuting</a></strong><div class="subtle">DOB 1960-05-28</div></div></div></td>
+                    <td>Dr Tan / Nurse Alicia</td>
+                    <td>BD</td>
+                    <td><span class="tag normal">Stable</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Selected Patient</h3>
+                <div class="subtle">Mohd Salim</div>
+              </div>
+              <span class="tag critical">High BP</span>
+            </div>
+            <div class="kv">
+              <div class="kv-row"><span>Institution</span><strong>KTPH</strong></div>
+              <div class="kv-row"><span>Language</span><strong>Malay</strong></div>
+              <div class="kv-row"><span>NOK</span><strong>2 contacts</strong></div>
+              <div class="kv-row"><span>Assigned Team</span><strong>Primary + After-hours</strong></div>
+            </div>
+            <div style="margin-top:16px;">
+              <div class="progress-row"><strong>Blood Pressure</strong><div class="bar warning"><span style="width:88%"></span></div><span>165/100</span></div>
+              <div class="progress-row"><strong>SpO₂</strong><div class="bar ok"><span style="width:94%"></span></div><span>96%</span></div>
+              <div class="progress-row"><strong>Temperature</strong><div class="bar medium"><span style="width:64%"></span></div><span>37.6°C</span></div>
+              <div class="progress-row"><strong>Pain Score</strong><div class="bar medium"><span style="width:70%"></span></div><span>7/10</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="onboarding">
+        <div class="topbar">
+          <div class="title">
+            <h2>Patient Onboarding</h2>
+            <p>New patient enrollment and configuration setup.</p>
+          </div>
+          <div class="actions">
+            <button class="btn-soft">Save Draft</button>
+            <button class="btn">Create Patient</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>Patient Details</h3></div>
+            <div class="form-grid">
+              <div class="field"><label>Patient Name</label><input value="Mohd Salim" /></div>
+              <div class="field"><label>Bed Number</label><input value="12" /></div>
+              <div class="field"><label>Mobile Number</label><input value="+65 9123 4567" /></div>
+              <div class="field"><label>Date of Birth</label><input value="1956-11-03" /></div>
+              <div class="field"><label>Institution</label><select><option>KTPH</option></select></div>
+              <div class="field"><label>Language Preference</label><select><option>Malay</option></select></div>
+              <div class="field"><label>Reading Frequency</label><select><option>BD</option></select></div>
+              <div class="field"><label>Assigned Team</label><select><option>Dr Lee / Nurse Farah</option></select></div>
+              <div class="field"><label>NOK 1</label><input value="Aisyah Salim" /></div>
+              <div class="field"><label>NOK Contact</label><input value="+65 9876 1234" /></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Program Setup</h3></div>
+            <div class="form-grid">
+              <div class="field"><label>Default Threshold Set</label><select><option>MIC Standard A</option></select></div>
+              <div class="field"><label>Manual Link</label><select><option>Enabled</option></select></div>
+              <div class="field"><label>Device Kit</label><select><option>Basic Kit</option></select></div>
+              <div class="field"><label>Survey Pack</label><select><option>Default Pack</option></select></div>
+              <div class="field full"><label>Onboarding Notes</label><textarea>Patient enrolled for home monitoring. Welcome message and medication instructions will be pushed after activation.</textarea></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="teleconsult">
+        <div class="topbar">
+          <div class="title">
+            <h2>Teleconsults</h2>
+            <p>Upcoming consultations, timing, and waiting room status.</p>
+          </div>
+          <div class="actions">
+            <button class="btn-soft">Sync Calendar</button>
+            <button class="btn">Schedule Call</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h3>Upcoming Sessions</h3><span class="pill">Today</span></div>
+            <div class="list">
+              <div class="schedule-item"><div class="time-box">11:30<br>AM</div><div><strong>Lim Yuting</strong><div class="subtle">Teams call · reminder enabled</div></div></div>
+              <div class="schedule-item"><div class="time-box">2:00<br>PM</div><div><strong>Janice Reyes</strong><div class="subtle">Follow-up consultation</div></div></div>
+              <div class="schedule-item"><div class="time-box">5:00<br>PM</div><div><strong>Mohd Salim</strong><div class="subtle">Ad-hoc teleconsult request</div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Session Details</h3><span class="tag info">Waiting Room</span></div>
+            <div class="kv">
+              <div class="kv-row"><span>Patient</span><strong>Lim Yuting</strong></div>
+              <div class="kv-row"><span>Assigned Clinician</span><strong>Dr Tan</strong></div>
+              <div class="kv-row"><span>Reminder</span><strong>Sent 10 minutes before</strong></div>
+              <div class="kv-row"><span>Patient Status</span><strong>Joined waiting room</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="medication">
+        <div class="topbar">
+          <div class="title">
+            <h2>Medication Management</h2>
+            <p>Uploaded list extraction, change detection, and acknowledgement workflow.</p>
+          </div>
+          <div class="actions">
+            <button class="btn-soft">Upload MAR PDF</button>
+            <button class="btn">Push Update</button>
+          </div>
+        </div>
+
+        <div class="grid-main">
+          <div class="card">
+            <div class="card-head"><h3>Medication List</h3><span class="pill">Patient profile</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Medication</th><th>Dose</th><th>Frequency</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Metformin</td><td>850mg</td><td>BD</td><td><span class="tag alert">Dose Changed</span></td></tr>
+                  <tr><td>Amlodipine</td><td>5mg</td><td>OD</td><td><span class="tag normal">Active</span></td></tr>
+                  <tr><td>Lasix</td><td>20mg</td><td>OD</td><td><span class="tag info">New</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Extraction Summary</h3><span class="tag info">OCR</span></div>
+            <div class="list">
+              <div class="list-item"><div class="list-item-head"><strong>Latest upload processed</strong><span class="tag normal">Complete</span></div><p>7 medications detected from uploaded PDF list.</p></div>
+              <div class="list-item"><div class="list-item-head"><strong>Change detected</strong><span class="tag alert">Review</span></div><p>Metformin dose adjusted from 500mg to 850mg.</p></div>
+              <div class="list-item"><div class="list-item-head"><strong>Patient notification</strong><span class="tag info">Queued</span></div><p>Medication update message prepared for patient and NOK.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="reports">
+        <div class="topbar">
+          <div class="title">
+            <h2>Reports</h2>
+            <p>Operational reporting and export snapshots.</p>
+          </div>
+          <div class="actions">
+            <select class="select"><option>Monthly</option></select>
+            <button class="btn">Export Excel</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card slim"><div class="metric-label">Home Visits</div><div class="metric-value">84</div><div class="metric-foot">This month</div></div>
+          <div class="card slim"><div class="metric-label">Teleconsult Count</div><div class="metric-value">41</div><div class="metric-foot">This month</div></div>
+          <div class="card slim"><div class="metric-label">Survey Returns</div><div class="metric-value">67%</div><div class="metric-foot up">Improving trend</div></div>
+        </div>
+
+        <div class="grid-2" style="margin-top:18px;">
+          <div class="card">
+            <div class="card-head"><h3>Compliance Snapshot</h3></div>
+            <div class="progress-row"><strong>Vitals</strong><div class="bar ok"><span style="width:92%"></span></div><span>92%</span></div>
+            <div class="progress-row"><strong>Medication Ack</strong><div class="bar medium"><span style="width:78%"></span></div><span>78%</span></div>
+            <div class="progress-row"><strong>Survey Completion</strong><div class="bar medium"><span style="width:67%"></span></div><span>67%</span></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Export Types</h3></div>
+            <div class="list">
+              <div class="list-item"><strong>Vitals Report</strong><p>Downloadable in Excel or PDF format.</p></div>
+              <div class="list-item"><strong>Clinical Notes Report</strong><p>Consolidated documentation export.</p></div>
+              <div class="list-item"><strong>Teleconsult Summary</strong><p>Session count and attendance details.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="devices">
+        <div class="topbar">
+          <div class="title">
+            <h2>Device Management</h2>
+            <p>Assigned device list, battery health, sync activity, and remote actions.</p>
+          </div>
+          <div class="actions">
+            <select class="select"><option>Show 30 entries</option></select>
+            <input class="input" placeholder="Search devices" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Device Management</h3>
+              <div class="subtle">Fleet-style device administration view</div>
+            </div>
+            <button class="btn-soft">Export</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Assign Patient Name</th>
+                  <th>Device Name</th>
+                  <th>Intune Device ID</th>
+                  <th>Battery (%)</th>
+                  <th>Enrolled Date</th>
+                  <th>Last Sync Date</th>
+                  <th>Certificate Expiration Date</th>
+                  <th>Last Update Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="subtle">—</td>
+                  <td>NHG1</td>
+                  <td>ab4fe324-9b8a-4903-bb32-1fd6e0b38058</td>
+                  <td><span class="tag normal">100</span></td>
+                  <td>04-07-25 00:21</td>
+                  <td>23-07-25 14:29</td>
+                  <td>05-05-26 08:00</td>
+                  <td>25-07-25 17:50</td>
+                  <td><div style="display:flex; gap:8px; flex-wrap:wrap;"><span class="tag alert">Restart iPad</span><span class="tag normal">Update</span><span class="tag critical">Delete</span><span class="tag info">Restart BLE Device</span></div></td>
+                </tr>
+                <tr>
+                  <td class="subtle">—</td>
+                  <td>iPad</td>
+                  <td class="subtle">No device found</td>
+                  <td><span class="tag normal">100</span></td>
+                  <td class="subtle">-</td>
+                  <td class="subtle">-</td>
+                  <td class="subtle">-</td>
+                  <td>06-03-26 14:53</td>
+                  <td><div style="display:flex; gap:8px; flex-wrap:wrap;"><span class="tag normal">Update</span><span class="tag critical">Delete</span></div></td>
+                </tr>
+                <tr>
+                  <td class="subtle">—</td>
+                  <td>Pratik iPad</td>
+                  <td class="subtle">No device found</td>
+                  <td><span class="tag critical">13</span></td>
+                  <td class="subtle">-</td>
+                  <td class="subtle">-</td>
+                  <td class="subtle">-</td>
+                  <td>04-10-25 21:15</td>
+                  <td><div style="display:flex; gap:8px; flex-wrap:wrap;"><span class="tag normal">Update</span><span class="tag critical">Delete</span><span class="tag info">Restart BLE Device</span></div></td>
+                </tr>
+                <tr>
+                  <td><span class="name-link">Sakura</span></td>
+                  <td>NHG4</td>
+                  <td>1d2d3343-fb66-47f2-885a-97ef0a63a17f</td>
+                  <td><span class="tag alert">70</span></td>
+                  <td>19-07-25 15:08</td>
+                  <td>06-10-25 14:48</td>
+                  <td>03-05-26 12:35</td>
+                  <td>30-10-25 21:24</td>
+                  <td><div style="display:flex; gap:8px; flex-wrap:wrap;"><span class="tag alert">Restart iPad</span><span class="tag normal">Update</span><span class="tag critical">Delete</span><span class="tag info">Restart BLE Device</span></div></td>
+                </tr>
+                <tr>
+                  <td class="subtle">—</td>
+                  <td>Test iPad A2</td>
+                  <td class="subtle">No device found</td>
+                  <td><span class="tag normal">100</span></td>
+                  <td class="subtle">-</td>
+                  <td class="subtle">-</td>
+                  <td class="subtle">-</td>
+                  <td>14-11-25 12:43</td>
+                  <td><div style="display:flex; gap:8px; flex-wrap:wrap;"><span class="tag normal">Update</span><span class="tag critical">Delete</span></div></td>
+                </tr>
+                <tr>
+                  <td><span class="name-link">Sakura</span></td>
+                  <td>Test iPad A1</td>
+                  <td>1d2d3343-fb66-47f2-885a-97ef0a63a17f</td>
+                  <td><span class="tag normal">100</span></td>
+                  <td>19-07-25 15:08</td>
+                  <td>13-11-25 06:08</td>
+                  <td>03-05-26 12:35</td>
+                  <td>06-01-26 19:43</td>
+                  <td><div style="display:flex; gap:8px; flex-wrap:wrap;"><span class="tag alert">Restart iPad</span><span class="tag normal">Update</span><span class="tag critical">Delete</span><span class="tag info">Restart BLE Device</span></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="footer-note">Showing 1 to 6 of 6 entries</div>
+        </div>
+      </section>
+
+      <section class="page" id="messages">
+        <div class="topbar">
+          <div class="title">
+            <h2>Messages</h2>
+            <p>Two-way communication preview between care teams and patients.</p>
+          </div>
+          <div class="actions">
+            <button class="btn-soft">Templates</button>
+            <button class="btn">New Message</button>
+          </div>
+        </div>
+
+        <div class="grid-main">
+          <div class="card">
+            <div class="card-head"><h3>Conversation List</h3></div>
+            <div class="list">
+              <div class="list-item"><div class="list-item-head"><strong>Mohd Salim</strong><span class="tag critical">Abnormal BP</span></div><p>Patient reports dizziness after repeat reading.</p></div>
+              <div class="list-item"><div class="list-item-head"><strong>Janice Reyes</strong><span class="tag info">Reminder Sent</span></div><p>Morning vital reminder delivered successfully.</p></div>
+              <div class="list-item"><div class="list-item-head"><strong>Discharge Template</strong><span class="tag normal">Template</span></div><p>Standard message prepared for discharge workflow.</p></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Selected Thread</h3><span class="pill">WhatsApp Sync</span></div>
+            <div class="list">
+              <div class="list-item"><strong>Patient</strong><p>I retook the reading but it is still high.</p></div>
+              <div class="list-item"><strong>Care Team</strong><p>Please remain seated and we will arrange a teleconsultation shortly.</p></div>
+              <div class="list-item"><strong>System</strong><p>Alert escalated to after-hours team.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="patientdetail">
+        <div class="page-toolbar">
+          <a href="#" onclick="showPage('patients'); return false;" class="back-link">← Back to Patients</a>
+        </div>
+        <div class="topbar">
+          <div class="title">
+            <h2>Patient Detail</h2>
+            <p>Nurse-facing patient detail page with trend, notes, and threshold review.</p>
+          </div>
+          <div class="actions">
+            <button class="btn-soft">Message Patient</button>
+            <button class="btn-soft">Schedule Teleconsult</button>
+            <button class="btn">Update Reading</button>
+          </div>
+        </div>
+
+        <div class="grid-main">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Mohd Salim</h3>
+                <div class="subtle">Bed 12 · KTPH · Malay · DOB 1956-11-03</div>
+              </div>
+              <span class="tag critical">Escalated</span>
+            </div>
+            <div class="grid-4">
+              <div class="card slim">
+                <div class="metric-label">Blood Pressure</div>
+                <div class="metric-value" style="font-size:26px;">165/100</div>
+                <div class="metric-foot down">Above threshold</div>
+              </div>
+              <div class="card slim">
+                <div class="metric-label">SpO₂</div>
+                <div class="metric-value" style="font-size:26px;">96%</div>
+                <div class="metric-foot up">Within range</div>
+              </div>
+              <div class="card slim">
+                <div class="metric-label">Temperature</div>
+                <div class="metric-value" style="font-size:26px;">37.6°C</div>
+                <div class="metric-foot warn">Monitor</div>
+              </div>
+              <div class="card slim">
+                <div class="metric-label">Pain Score</div>
+                <div class="metric-value" style="font-size:26px;">7 / 10</div>
+                <div class="metric-foot warn">Patient discomfort</div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:18px; padding:16px; box-shadow:none;">
+              <div class="card-head">
+                <div>
+                  <h3>Reading Trend</h3>
+                  <div class="subtle">Latest patient readings over time</div>
+                </div>
+                <select class="select"><option>Today</option><option>Last 7 days</option></select>
+              </div>
+              <div class="chart-wrap">
+                <div class="chart-title">
+                  <div class="chart-legend">
+                    <div class="legend-dot"><span style="background:#d64545"></span> BP systolic</div>
+                    <div class="legend-dot"><span style="background:#38a169"></span> SpO₂</div>
+                    <div class="legend-dot"><span style="background:#d98c00"></span> Temperature</div>
+                  </div>
+                  <div>8 AM → 8 PM</div>
+                </div>
+                <svg class="graph" viewBox="0 0 760 230" preserveAspectRatio="none">
+                  <g stroke="#e8edf5" stroke-width="1">
+                    <line x1="40" y1="25" x2="740" y2="25" />
+                    <line x1="40" y1="70" x2="740" y2="70" />
+                    <line x1="40" y1="115" x2="740" y2="115" />
+                    <line x1="40" y1="160" x2="740" y2="160" />
+                    <line x1="40" y1="205" x2="740" y2="205" />
+                  </g>
+                  <g fill="#8b96a8" font-size="11">
+                    <text x="50" y="222">8 AM</text>
+                    <text x="190" y="222">10 AM</text>
+                    <text x="330" y="222">12 PM</text>
+                    <text x="470" y="222">2 PM</text>
+                    <text x="610" y="222">8 PM</text>
+                  </g>
+                  <polyline fill="none" stroke="#d64545" stroke-width="3.5" points="40,120 180,108 320,98 460,80 700,76" />
+                  <polyline fill="none" stroke="#38a169" stroke-width="3" points="40,92 180,90 320,88 460,85 700,87" />
+                  <polyline fill="none" stroke="#d98c00" stroke-width="3" points="40,150 180,146 320,140 460,132 700,136" />
+                  <g fill="#d64545"><circle cx="40" cy="120" r="4"/><circle cx="180" cy="108" r="4"/><circle cx="320" cy="98" r="4"/><circle cx="460" cy="80" r="4"/><circle cx="700" cy="76" r="4"/></g>
+                  <g fill="#38a169"><circle cx="40" cy="92" r="4"/><circle cx="180" cy="90" r="4"/><circle cx="320" cy="88" r="4"/><circle cx="460" cy="85" r="4"/><circle cx="700" cy="87" r="4"/></g>
+                  <g fill="#d98c00"><circle cx="40" cy="150" r="4"/><circle cx="180" cy="146" r="4"/><circle cx="320" cy="140" r="4"/><circle cx="460" cy="132" r="4"/><circle cx="700" cy="136" r="4"/></g>
+                </svg>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:18px; padding:16px; box-shadow:none;">
+              <div class="card-head"><h3>Latest Reading History</h3><span class="pill">Recent</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>BP</th>
+                      <th>SpO₂</th>
+                      <th>Temp</th>
+                      <th>Pain</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>8:00 AM</td><td>148/92</td><td>97%</td><td>37.2°C</td><td>5/10</td><td><span class="tag alert">Monitor</span></td></tr>
+                    <tr><td>12:00 PM</td><td>155/96</td><td>96%</td><td>37.4°C</td><td>6/10</td><td><span class="tag alert">Monitor</span></td></tr>
+                    <tr><td>2:00 PM</td><td>165/100</td><td>96%</td><td>37.6°C</td><td>7/10</td><td><span class="tag critical">Escalated</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Clinical Summary</h3>
+                <div class="subtle">Quick nurse actions and patient context</div>
+              </div>
+            </div>
+            <div class="list">
+              <div class="list-item">
+                <div class="list-item-head"><strong>Assigned team</strong><span class="tag info">Primary</span></div>
+                <p>Dr Lee, Nurse Farah, after-hours escalation team enabled.</p>
+              </div>
+              <div class="list-item">
+                <div class="list-item-head"><strong>Medication</strong><span class="tag alert">Changed</span></div>
+                <p>Metformin dose update pending acknowledgement from patient.</p>
+              </div>
+              <div class="list-item">
+                <div class="list-item-head"><strong>Communication</strong><span class="tag info">Latest</span></div>
+                <p>Patient reported dizziness after repeat blood pressure reading.</p>
+              </div>
+              <div class="list-item">
+                <div class="list-item-head"><strong>Next activity</strong><span class="tag info">5:00 PM</span></div>
+                <p>Teleconsult scheduled with Dr Lee.</p>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:18px; padding:16px; box-shadow:none;">
+              <div class="card-head"><h3>Threshold Status</h3></div>
+              <div class="progress-row"><strong>Blood Pressure</strong><div class="bar warning"><span style="width:88%"></span></div><span>High</span></div>
+              <div class="progress-row"><strong>SpO₂</strong><div class="bar ok"><span style="width:94%"></span></div><span>OK</span></div>
+              <div class="progress-row"><strong>Temperature</strong><div class="bar medium"><span style="width:64%"></span></div><span>Watch</span></div>
+              <div class="progress-row"><strong>Pain Score</strong><div class="bar medium"><span style="width:70%"></span></div><span>Review</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const buttons = document.querySelectorAll('.nav-btn');
+    const pages = document.querySelectorAll('.page');
+
+    function showPage(target) {
+      pages.forEach((page) => {
+        page.classList.toggle('active', page.id === target);
+      });
+
+      buttons.forEach((b) => {
+        const match = b.dataset.page === target;
+        b.classList.toggle('active', match);
+      });
+    }
+
+    function openPatientDetail(name) {
+      const title = document.querySelector('#patientdetail .card-head h3');
+      if (title && name) title.textContent = name;
+      showPage('patientdetail');
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = button.dataset.page;
+        if (!target) return;
+        showPage(target);
+      });
+    });
+  </script>
+</body>
+</html>
